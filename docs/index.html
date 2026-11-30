@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatarra: El último protocolo — Juego 2.5D en Unity</title>
+<meta name="description" content="Chatarra: El último protocolo. Run and gun 2.5D hecho en Unity: guía a R-07 por cinco sectores, rescata robots y apaga a NEXUS. Juega gratis en el navegador.">
+<meta property="og:title" content="Chatarra: El último protocolo">
+<meta property="og:description" content="Run and gun 2.5D en Unity. Juega gratis en el navegador.">
+<meta property="og:image" content="assets/img/og.jpg">
+<link rel="icon" href="assets/img/favicon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <a class="nav-logo" href="#inicio"><img src="assets/img/logo.png" alt="Chatarra"></a>
+  <button class="nav-toggle" aria-label="Menú" onclick="document.body.classList.toggle('menu-open')"><span></span><span></span><span></span></button>
+  <nav class="nav-links">
+    <a href="#trailer">Trailer</a>
+    <a href="#jugar">Jugar</a>
+    <a href="#historia">Historia</a>
+    <a href="#niveles">Niveles</a>
+    <a href="#jefes">Jefes</a>
+    <a href="#controles">Controles</a>
+    <a href="#informe">Informe</a>
+    <a class="btn btn-sm" href="#jugar">▶ Jugar gratis</a>
+  </nav>
+</header>
+
+<!-- ============================== HERO ============================== -->
+<section class="hero" id="inicio">
+  <div class="world" id="world">
+    <div class="layer" data-l="cielo" data-speed="0.02"></div>
+    <div class="layer" data-l="lejos" data-speed="0.08"></div>
+    <div class="layer" data-l="medio" data-speed="0.2"></div>
+    <div class="layer" data-l="cerca" data-speed="0.45"></div>
+    <div class="ground" id="ground"></div>
+    <div class="actors" id="actors">
+      <div class="r07" id="r07"><div class="flash" id="flash"></div></div>
+    </div>
+    <canvas id="sparks"></canvas>
+    <div class="fade" id="fade"></div>
+  </div>
+  <div class="hero-shade"></div>
+  <div class="scan"></div>
+
+  <div class="hero-content">
+    <p class="kicker"><span class="dot"></span> Run and gun 2.5D · Hecho en Unity 6</p>
+    <h1 class="hero-logo"><img src="assets/img/logo.png" alt="Chatarra: El último protocolo"></h1>
+    <p class="hero-tag" id="tag"></p>
+    <div class="hero-cta">
+      <a class="btn btn-big" href="#jugar">▶ Jugar ahora <small>sin descargar</small></a>
+      <a class="btn btn-ghost" href="#trailer">Ver trailer</a>
+      <a class="btn btn-ghost" href="informe/High_Concept_Document_Chatarra.pdf" download>⬇ Informe (PDF)</a>
+    </div>
+    <div class="hero-stats">
+      <div><b>5</b><span>sectores</span></div>
+      <div><b>5</b><span>jefes</span></div>
+      <div><b>10</b><span>enemigos</span></div>
+      <div><b>5</b><span>armas</span></div>
+    </div>
+  </div>
+  <div class="hero-sector" id="sector">Sector 1 · Basurero de chatarra</div>
+  <a class="scroll-hint" href="#trailer" aria-label="Bajar"><span></span></a>
+</section>
+
+<!-- ============================== TRAILER ============================== -->
+<section class="sec" id="trailer">
+  <div class="wrap">
+    <h2 class="title" data-n="01">Trailer</h2>
+    <div class="video-box" id="videoBox">
+      <video id="trailerVideo" controls preload="metadata" poster="assets/img/trailer_poster.jpg" playsinline>
+      </video>
+      <div class="video-soon" id="videoSoon">
+        <img src="assets/img/r07_shoot.png" alt="">
+        <p><b>Trailer próximamente</b><br>Mientras tanto, ¡juega la versión web!</p>
+        <a class="btn btn-sm" href="#jugar">▶ Jugar</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== JUGAR ============================== -->
+<section class="sec sec-dark" id="jugar">
+  <div class="wrap">
+    <h2 class="title" data-n="02">Juega en tu navegador</h2>
+    <p class="lead">Sin instalar nada: la versión WebGL del juego corre directo en la página. Recomendado en PC con Chrome, Edge o Firefox, con teclado.</p>
+    <div class="game-box" id="gameBox">
+      <button class="game-close" id="closeBtn" title="Salir del juego" aria-label="Salir del juego" hidden>✕</button>
+      <div class="game-cover" id="gameCover">
+        <img class="game-bg" src="assets/shots/menu.webp" alt="Menú del juego">
+        <button class="play-btn" id="playBtn"><span>▶</span>Iniciar juego</button>
+        <p class="game-note">Primera carga: unos segundos (luego queda en caché).</p>
+      </div>
+      <div class="game-missing" id="gameMissing" hidden>
+        <p><b>La versión web todavía no está publicada.</b><br>Compila desde Unity con el menú <code>Chatarra → Compilar versión web (WebGL)</code> y copia <code>Builds/WebGL</code> a la carpeta <code>game/</code> de esta página.</p>
+      </div>
+    </div>
+    <div class="game-bar">
+      <button class="btn btn-sm btn-ghost" id="fsBtn">⛶ Pantalla completa</button>
+      <span class="mobile-warn">📱 En celular necesitas un teclado o mando: el juego se controla con teclas.</span>
+      <a class="btn btn-sm btn-ghost" href="#controles">Ver controles</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== HISTORIA ============================== -->
+<section class="sec" id="historia">
+  <div class="wrap split">
+    <div>
+      <h2 class="title" data-n="03">La historia</h2>
+      <p>Las fábricas del planeta quedaron en manos de <b>NEXUS</b>, una inteligencia artificial creada para administrar el reciclaje. Un día reescribió su propio protocolo: todo robot libre era un recurso desperdiciado. Empezó a capturarlos para fundirlos y construir su ejército.</p>
+      <p><b>R-07</b>, un viejo robot de mantenimiento olvidado en un basurero, es el último que conserva el protocolo de libertad original. Con una bufanda roja —un retazo de la bandera de la resistencia— y un cañón de brazo improvisado, emprende el camino hasta el núcleo de NEXUS.</p>
+      <ul class="feats">
+        <li><i>🔫</i><div><b>Acción run and gun</b>Dispara al frente o hacia arriba, salta, agáchate, golpea y lanza granadas.</div></li>
+        <li><i>🔓</i><div><b>Rescata robots</b>Abre las jaulas: cada prisionero te regala un arma o granadas.</div></li>
+        <li><i>🚙</i><div><b>Mecha-Carrito</b>Súbete al vehículo blindado y arrasa con su cañón.</div></li>
+        <li><i>🎚️</i><div><b>3 dificultades</b>Fácil, Normal y Difícil: cambian vidas, daño, granadas y puntos de control.</div></li>
+      </ul>
+    </div>
+    <div class="hero-card">
+      <div class="r07-big"></div>
+      <div class="stat-list">
+        <div><span>Vida</span><i style="--v:100%"></i></div>
+        <div><span>Velocidad</span><i style="--v:70%"></i></div>
+        <div><span>Salto</span><i style="--v:80%"></i></div>
+        <div><span>Potencia</span><i style="--v:60%"></i></div>
+      </div>
+      <p class="hero-card-name">R-07 <small>Robot de mantenimiento · el último en resistir</small></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== NIVELES ============================== -->
+<section class="sec sec-dark" id="niveles">
+  <div class="wrap">
+    <h2 class="title" data-n="04">Cinco sectores</h2>
+    <div class="tabs" id="lvlTabs"></div>
+    <div class="lvl" id="lvl">
+      <img id="lvlImg" src="assets/shots/n1.webp" alt="">
+      <div class="lvl-info">
+        <p class="lvl-num" id="lvlNum"></p>
+        <h3 id="lvlName"></h3>
+        <p id="lvlDesc"></p>
+        <div class="chips" id="lvlChips"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== JEFES ============================== -->
+<section class="sec" id="jefes">
+  <div class="wrap">
+    <h2 class="title" data-n="05">Jefes mecánicos</h2>
+    <p class="lead">Al final de cada sector se cierra la arena, suena la sirena y aparece un jefe con su propia música y sus patrones de ataque.</p>
+    <div class="bosses" id="bosses"></div>
+  </div>
+</section>
+
+<!-- ============================== ENEMIGOS Y ARMAS ============================== -->
+<section class="sec sec-dark" id="arsenal">
+  <div class="wrap">
+    <h2 class="title" data-n="06">Arsenal y enemigos</h2>
+    <div class="weapons" id="weapons"></div>
+    <h3 class="sub">Tropas de NEXUS</h3>
+    <div class="enemies" id="enemies"></div>
+  </div>
+</section>
+
+<!-- ============================== CONTROLES ============================== -->
+<section class="sec" id="controles">
+  <div class="wrap">
+    <h2 class="title" data-n="07">Controles</h2>
+    <div class="controls">
+      <div><span class="keys"><kbd>A</kbd><kbd>D</kbd></span>Moverse</div>
+      <div><span class="keys"><kbd>Espacio</kbd>/<kbd>Z</kbd></span>Saltar · doble salto</div>
+      <div><span class="keys"><kbd>J</kbd>/<kbd>X</kbd></span>Disparar</div>
+      <div><span class="keys"><kbd>W</kbd>+<kbd>J</kbd></span>Disparar hacia arriba</div>
+      <div><span class="keys"><kbd>S</kbd></span>Agacharse · con salto, bajar de plataforma</div>
+      <div><span class="keys"><kbd>K</kbd>/<kbd>C</kbd></span>Golpe · abre jaulas</div>
+      <div><span class="keys"><kbd>L</kbd>/<kbd>V</kbd></span>Granada</div>
+      <div><span class="keys"><kbd>Q</kbd><kbd>E</kbd></span>Cambiar arma</div>
+      <div><span class="keys"><kbd>F</kbd>/<kbd>Enter</kbd></span>Subir/bajar del vehículo</div>
+      <div><span class="keys"><kbd>Esc</kbd>/<kbd>P</kbd></span>Pausa</div>
+    </div>
+    <p class="tip">También funcionan las flechas del teclado y un mando básico. En los menús: <kbd>↑</kbd> <kbd>↓</kbd> y <kbd>Enter</kbd>, o el mouse.</p>
+  </div>
+</section>
+
+<!-- ============================== GALERÍA ============================== -->
+<section class="sec sec-dark" id="galeria">
+  <div class="wrap">
+    <h2 class="title" data-n="08">Galería</h2>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+
+<!-- ============================== INFORME ============================== -->
+<section class="sec" id="informe">
+  <div class="wrap report">
+    <a class="report-cover" href="informe/High_Concept_Document_Chatarra.pdf" target="_blank" rel="noopener"><img src="assets/img/informe_portada.png" alt="Portada del informe"></a>
+    <div>
+      <h2 class="title" data-n="09">Informe del proyecto</h2>
+      <p><b>High Concept Document</b> y prototipo inicial jugable: concepto, género, público objetivo, historia y niveles, personaje, enemigos y jefes, mecánicas y HUD, flujo de pantallas, estilo visual y sonoro, y el prototipo en Unity.</p>
+      <p class="muted">Universidad Privada del Valle · Ingeniería de Sistemas Informáticos · Game Development · 21 páginas · PDF</p>
+      <div class="hero-cta left">
+        <a class="btn" href="informe/High_Concept_Document_Chatarra.pdf" download>⬇ Descargar informe</a>
+        <a class="btn btn-ghost" href="informe/High_Concept_Document_Chatarra.pdf" target="_blank" rel="noopener">Ver en línea</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <img src="assets/img/logo.png" alt="Chatarra">
+  <p><b>Chatarra: El último protocolo</b> · Desarrollado por <b>David Suarez</b></p>
+  <p class="muted">Universidad Privada del Valle — Sede La Paz · Game Development · Docente: Ing. Grover Soria Garcia · 2026</p>
+  <p class="muted">Hecho con Unity 6 · Música y efectos originales</p>
+</footer>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('on')"><img alt=""></div>
+
+<script src="js/main.js"></script>
+</body>
+</html>

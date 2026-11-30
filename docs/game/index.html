@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatarra: El último protocolo — Jugar</title>
+<link rel="icon" href="../assets/img/favicon.png">
+<style>
+  html,body{margin:0;height:100%;background:#0d0a1c;overflow:hidden;font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#fff}
+  #unity-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;background:#0d0a1c;outline:none}
+  #loader{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 40%,#2a1d63,#0d0a1c 70%);transition:opacity .5s}
+  #loader.done{opacity:0;pointer-events:none}
+  #loader img.logo{width:min(460px,70vw);filter:drop-shadow(0 0 24px rgba(143,107,255,.6))}
+  .r07{width:110px;height:110px;background:url(../assets/sprites/r07_run.png) 0 0/440px 110px no-repeat;animation:run .72s steps(4) infinite}
+  @keyframes run{to{background-position:-440px 0}}
+  .bar{width:min(420px,70vw);height:16px;border-radius:9px;background:#1d1642;border:2px solid #5a4bb0;overflow:hidden}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3cff8a,#ffc82e);transition:width .2s}
+  #msg{font-size:14px;color:#c9c0f0;letter-spacing:.05em;text-transform:uppercase;font-weight:700}
+  #err{display:none;max-width:520px;text-align:center;color:#ffb3b3;padding:0 20px}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="loader">
+  <img class="logo" src="../assets/img/logo.png" alt="Chatarra">
+  <div class="r07"></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="msg">Cargando… 0%</div>
+  <div id="err"></div>
+</div>
+<script>
+  const BUILD = "Build", NAME = "WebGL", EXT = ".unityweb";
+  const canvas = document.getElementById("unity-canvas");
+  const config = {
+    dataUrl: `${BUILD}/${NAME}.data${EXT}`,
+    frameworkUrl: `${BUILD}/${NAME}.framework.js${EXT}`,
+    codeUrl: `${BUILD}/${NAME}.wasm${EXT}`,
+    streamingAssetsUrl: "StreamingAssets",
+    companyName: "David Suarez",
+    productName: "Chatarra: El último protocolo",
+    productVersion: "1.0",
+  };
+  // Los archivos grandes van en partes (<3,5 MB) y se unen en el navegador.
+  const PARTS = { data: 4, wasm: 4 };
+  const msg = document.getElementById("msg"), fill = document.getElementById("fill");
+  async function joined(url, n, from, to) {
+    let done = 0;
+    const bufs = await Promise.all(Array.from({ length: n }, (_, i) =>
+      fetch(`${url}.part${i + 1}`).then(r => { if (!r.ok) throw new Error(r.status + " " + url); return r.arrayBuffer(); })
+        .then(b => { done++; const v = from + (to - from) * done / n; fill.style.width = v + "%"; msg.textContent = `Descargando… ${Math.round(v)}%`; return b; })));
+    return URL.createObjectURL(new Blob(bufs, { type: "application/octet-stream" }));
+  }
+  const s = document.createElement("script");
+  s.src = `${BUILD}/${NAME}.loader.js`;
+  s.onload = async () => {
+    try {
+      config.codeUrl = await joined(`${BUILD}/${NAME}.wasm${EXT}`, PARTS.wasm, 0, 45);
+      config.dataUrl = await joined(`${BUILD}/${NAME}.data${EXT}`, PARTS.data, 45, 90);
+    } catch (e) { const er = document.getElementById("err"); er.style.display = "block"; er.textContent = "No se pudo descargar el juego: " + e.message; return; }
+    config.matchWebGLToCanvasSize = true;
+    createUnityInstance(canvas, config, p => {
+      const v = 90 + Math.round(p * 10);
+      document.getElementById("fill").style.width = v + "%";
+      document.getElementById("msg").textContent = v < 100 ? `Cargando… ${v}%` : "Iniciando R-07…";
+    }).then(inst => {
+      window.unityInstance = inst;
+      document.getElementById("loader").classList.add("done");
+      canvas.focus();
+    }).catch(e => {
+      const er = document.getElementById("err"); er.style.display = "block";
+      er.textContent = "No se pudo iniciar el juego: " + e + ". Prueba con Chrome, Edge o Firefox actualizados.";
+    });
+  };
+  document.body.appendChild(s);
+  canvas.addEventListener("pointerdown", () => canvas.focus());
+  window.addEventListener("focus", () => canvas.focus());
+  // evitar que espacio/flechas desplacen la página contenedora
+  window.addEventListener("keydown", e => { if ([" ", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) e.preventDefault(); }, { passive: false });
+</script>
+</body>
+</html>
