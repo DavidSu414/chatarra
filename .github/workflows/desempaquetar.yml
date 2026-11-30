@@ -1,0 +1,30 @@
+name: Desempaquetar subida
+
+on:
+  push:
+    paths:
+      - "_subida/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unir partes y extraer
+        run: |
+          set -e
+          ls _subida
+          cat $(ls _subida/repo.tar.part* | sort -V) > /tmp/repo.tar
+          tar -xf /tmp/repo.tar
+          git rm -r -q _subida
+      - name: Commit
+        run: |
+          git config user.name "DavidSu414"
+          git config user.email "DavidSu414@users.noreply.github.com"
+          git add -A
+          git commit -m "Proyecto Chatarra: juego en Unity y página web (docs/)"
+          git push
